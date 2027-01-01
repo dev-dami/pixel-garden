@@ -88,7 +88,7 @@ $('#play').onclick = play; $('#again').onclick = play; $('#resume').onclick = re
 $('#save').onclick = () => { if (!pic) return; const [c, x] = canvas(W * 2, H * 2 + 90); x.fillStyle = INK; x.fillRect(0, 0, c.width, c.height); x.drawImage(pic, 0, 0, W * 2, H * 2); x.fillStyle = '#f6f0c8'; x.font = '56px "Jersey 10"'; x.fillText(`Pixel Garden. ${game.grown.toLocaleString('en')} flowers, wave ${game.wave}.`, 28, H * 2 + 63); const a = document.createElement('a'); a.download = `pixel-garden-${game.grown}.png`; a.href = c.toDataURL('image/png'); a.click(); };
 for (const b of document.querySelectorAll<HTMLElement>('.mute')) { b.onclick = toggleMute; b.textContent = sound.muted ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', String(sound.muted)); }
 /** Behind the title the game plays itself. */
-function title(seed = 44) { sound.music(false); $('#picture').replaceChildren(); show('title'); game.state = 'attract'; game.reset(seed); game.bot = true; game.startWave(6); game.p.gun = 'corn'; game.mods.dmg = 1.7; game.calm = still.matches; for (let i = 0; i < 60 * 14; i++) game.step(1 / 60); fit(); }
+function title(seed = 58) { sound.music(false); $('#picture').replaceChildren(); show('title'); game.state = 'attract'; game.reset(seed); game.bot = true; game.startWave(6); game.p.gun = 'corn'; game.mods.dmg = 1.7; game.calm = still.matches; for (let i = 0; i < 60 * 14; i++) game.step(1 / 60); fit(); }
 
 /* ---------- the clock ---------- */
 let last = performance.now(), owed = 0;

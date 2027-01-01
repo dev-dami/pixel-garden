@@ -61,7 +61,7 @@ export class Game {
     this.rnd = seed === undefined ? Math.random : seeded(seed);
     this.world = makeWorld(); this.p = this.newPlayer(); this.mods = this.newMods();
     this.zeds = []; this.rests = []; this.gibs = []; this.bits = []; this.vines = []; this.bolts = []; this.flowers = []; this.floats = []; this.bees = []; this.suns = []; this.glows = [];
-    this.wave = 0; this.time = 0; this.grown = 0; this.kills = 0; this.queue = []; this.streak = 0; this.overT = 0; this.clearT = 0; this.slow = 0; this.freeze = 0; this.shake = 0; this.cam.x = this.p.x; this.cam.y = this.p.y;
+    this.circle = 1; this.ids = 0; this.rotT = 0; this.wave = 0; this.time = 0; this.grown = 0; this.kills = 0; this.queue = []; this.streak = 0; this.overT = 0; this.clearT = 0; this.slow = 0; this.freeze = 0; this.shake = 0; this.cam.x = this.p.x; this.cam.y = this.p.y;
   }
   startWave(n = this.wave + 1) {
     this.wave = n; const r = this.rnd, list: Kind[] = [], count = Math.round(7 + n * 7 + n * n * 0.35);
@@ -85,11 +85,11 @@ export class Game {
   bit(x: number, y: number, z: number, vx: number, vy: number, vz: number, c: string, size = 1, flutter = 1) { if (this.bits.length < 1500) this.bits.push({ x, y, z, vx, vy, vz, c, size, t: this.rnd() * 9, flutter }); }
   spray(x: number, y: number, z: number, n: number, bloom: Bloom, ax = 0, ay = 0, power = 60, up = 70) {
     const r = this.rnd;
-    n = Math.ceil(n * 0.62); for (let i = 0; i < n; i++) { const a = r() * TAU, s = r() * power; this.bit(x, y, z, Math.cos(a) * s + ax * (0.4 + r()), Math.sin(a) * s * 0.7 + ay * (0.4 + r()), r() * up + 12, r() < 0.14 ? ['#a8ca58', '#75a743', '#ebede9'][(r() * 3) | 0]! : bloom.petal[(r() * 5) | 0]!, r() < 0.62 ? 3 : 2); }
+    n = Math.ceil(n * 0.45); for (let i = 0; i < n; i++) { const a = r() * TAU, s = r() * power; this.bit(x, y, z, Math.cos(a) * s + ax * (0.4 + r()), Math.sin(a) * s * 0.7 + ay * (0.4 + r()), r() * up + 12, r() < 0.14 ? ['#a8ca58', '#75a743', '#ebede9'][(r() * 3) | 0]! : bloom.petal[(r() * 5) | 0]!, r() < 0.62 ? 3 : 2); }
   }
   /** Petals and sap trodden into the lawn for good. */
   stain(x: number, y: number, size: number, bloom: Bloom, ax = 0, ay = 0) {
-    const k = this.world.paint, r = this.rnd, n = size * 1.3;
+    const k = this.world.paint, r = this.rnd, n = size * 0.9;
     for (let i = 0; i < n; i++) { const a = r() * TAU, d = r() * size, go = r() * r(); k.fillStyle = r() < 0.5 ? bloom.petals[2] : bloom.petal[(r() * 5) | 0]!; const px = x + Math.cos(a) * d + ax * go, py = y + Math.sin(a) * d * 0.6 + ay * go, s = d < size * 0.6 ? 3 : 2; k.fillRect(px | 0, py | 0, s + (r() < 0.5 ? 1 : 0), s - (r() < 0.4 ? 1 : 0)); }
   }
   gib(s: Sprite, x: number, y: number, z: number, ax: number, ay: number, bloom: Bloom | null, power = 70, keep = true) { const r = this.rnd, a = r() * TAU, v = (0.35 + r() * 0.65) * power; if (this.gibs.length < 220) this.gibs.push({ s, x, y, z, vx: Math.cos(a) * v + ax, vy: Math.sin(a) * v * 0.7 + ay, vz: 70 + r() * 90, a: r() * 8, va: (r() - 0.5) * 34, bloom, rest: 0, keep }); }
@@ -265,7 +265,7 @@ export class Game {
     if (zs.some((z) => z.dead)) this.zeds = zs.filter((z) => !z.dead);
     for (let k = this.rests.length - 1; k >= 0; k--) {
       const r = this.rests[k]!; r.t -= dt; r.vx += (this.rnd() - 0.5) * 26; r.vy += (this.rnd() - 0.5) * 20; r.x += r.vx * dt; r.y += r.vy * dt; this.keepIn(r, 4); const top = r.legs ? 8 : r.kind === 'gnome' ? 9 : 14; if (this.rnd() < 0.85) this.spray(r.x, r.y, top, 3, r.look.bloom, 0, 0, 20, 125); if (this.rnd() < 0.3) this.stain(r.x, r.y, 3, r.look.bloom); if (r.legs && this.rnd() < 0.05) this.vine(r.x, r.y, top, 0, 0, 7); if (this.rnd() < 0.05) this.gib(VEG[(this.rnd() * VEG.length) | 0]!, r.x, r.y, top, 0, 0, r.look.bloom, 50);
-      if (r.t <= 0) { this.rests.splice(k, 1); const g = this.world.paint, s = onSide(faceOf(r.legs ? r.look.bottom : r.look.torso, r.face)); this.stain(r.x, r.y, 10, r.look.bloom); g.drawImage(s, (r.x - s.width / 2) | 0, (r.y - s.height / 2) | 0); g.drawImage(r.look.leg, (r.x + 3) | 0, (r.y - 1) | 0); g.drawImage(r.look.leg, (r.x + 2) | 0, (r.y + 3) | 0); this.spray(r.x, r.y, 4, 14, r.look.bloom, 0, 0, 50, 60); this.plant(r.x, r.y, r.flowers, r.look.bloom); sound.grow(); }
+      if (r.t <= 0) { this.rests.splice(k, 1); const g = this.world.paint, s = onSide(faceOf(r.legs ? r.look.bottom : r.look.torso, r.face)); this.stain(r.x, r.y, 10, r.look.bloom); g.drawImage(s, (r.x - s.width / 2) | 0, (r.y - s.height / 2) | 0); if (!r.legs) { const cut = INSIDES.onion; g.drawImage(cut, (r.x - s.width / 2 - 6) | 0, (r.y - 4) | 0); g.drawImage(INSIDES.rib, (r.x - s.width / 2 - 11) | 0, (r.y - 1) | 0); } else g.drawImage(INSIDES.cabbage, (r.x - s.width / 2 - 7) | 0, (r.y - 4) | 0); g.drawImage(r.look.leg, (r.x + 3) | 0, (r.y - 1) | 0); g.drawImage(r.look.leg, (r.x + 2) | 0, (r.y + 3) | 0); this.spray(r.x, r.y, 4, 14, r.look.bloom, 0, 0, 50, 60); this.plant(r.x, r.y, r.flowers, r.look.bloom); sound.grow(); }
     }
   }
   drive(z: Zed, dt: number) {
@@ -282,7 +282,7 @@ export class Game {
   /** Litter sinks back into the lawn, so new mess and old flowers both stay easy to see. */
   rot(share: number) { const k = this.world.paint; k.globalAlpha = share; k.drawImage(this.world.clean.canvas, 0, 0); k.globalAlpha = 1; }
   stepMess(dt: number) {
-    const k = this.world.paint; if ((this.rotT -= dt) < 0) { this.rotT = 1.2; this.rot(0.075); }
+    const k = this.world.paint; if ((this.rotT -= dt) < 0) { this.rotT = 1.2; this.rot(0.05); }
     for (let i = this.gibs.length - 1; i >= 0; i--) {
       const g = this.gibs[i]!; if (g.rest > 0) { g.rest -= dt; if (g.rest <= 0) { if (g.keep) { k.save(); k.translate(Math.round(g.x), Math.round(g.y)); k.rotate((Math.round(g.a) * Math.PI) / 4); k.drawImage(g.s, -g.s.width >> 1, -g.s.height >> 1); k.restore(); } this.gibs.splice(i, 1); } continue; }
       g.vz -= 330 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; g.a += g.va * dt; if (g.bloom && this.rnd() < 0.3) this.bit(g.x, g.y, g.z, g.vx * 0.2, g.vy * 0.2, 10, g.bloom.petal[(this.rnd() * 5) | 0]!, 2);
@@ -365,7 +365,7 @@ export class Game {
     for (const q of this.world.props) if (q.light && inn(q.x, q.y)) { x.fillStyle = '#f6f0c8'; x.fillRect(Math.round(q.x - cx) - 2, Math.round(q.y - q.oy - cy) + 3, 5, 3); }
     for (const b of this.bolts) { const X = Math.round(b.x - cx), Y = Math.round(b.y - b.z - cy); if (b.kind === 'hive') { x.drawImage(SHOTS.hive, X - 3, Y - 3); continue; } if (b.foe) { x.drawImage(SHOTS.thorn, X - 3, Y - 3); continue; } const l = Math.hypot(b.vx, b.vy), tx = b.vx / l, ty = b.vy / l, s = b.big ? 3 : 2; x.fillStyle = INK; for (let i = 5; i >= 0; i--) x.fillRect(Math.round(X - tx * i) - 1, Math.round(Y - ty * i) - 1, s + 2, s + 2); x.fillStyle = '#e8c170'; for (let i = 5; i > 1; i--) x.fillRect(Math.round(X - tx * i), Math.round(Y - ty * i), s, s); x.fillStyle = '#fffbe6'; for (let i = 1; i >= 0; i--) x.fillRect(Math.round(X - tx * i), Math.round(Y - ty * i), s, s); }
     for (const f of this.floats) { const k = f.t < 0.1 ? f.t / 0.1 : 1; x.drawImage(f.s, Math.round(f.x - cx - f.s.width / 2), Math.round(f.y - cy - 6 - k * 6 - f.t * 10)); }
-    const boss = this.zeds.find((z) => z.kind === 'mower'); if (boss && this.state === 'play') { const w = Math.min(150, vw - 70), X = (vw - w) >> 1; x.fillStyle = INK; x.fillRect(X - 2, vh - 16, w + 4, 8); x.fillStyle = '#253a5e'; x.fillRect(X, vh - 14, w, 4); x.fillStyle = '#73bed3'; x.fillRect(X, vh - 14, Math.max(0, Math.round((w * boss.hp) / boss.max)), 4); }
+    const boss = this.zeds.find((z) => z.kind === 'mower'); if (boss && this.state === 'play') { const n = Math.min(17, Math.floor((vw - 70) / 9)), left = Math.ceil((n * boss.hp) / boss.max), X = (vw - n * 9) >> 1, Y = vw < 300 ? 42 : 24; x.fillStyle = INK; x.fillRect(X - 4, Y - 13, n * 9 + 8, 16); x.fillStyle = '#4b4431'; x.fillRect(X - 3, Y - 1, n * 9 + 6, 3); const who = label('The mower', '#f6f0c8'); x.drawImage(who, (vw - who.width) >> 1, Y + 1); for (let i = 0; i < n; i++) { const b = BLOOMS[i % BLOOMS.length]!, s = i < left ? b.sprites[1]! : SPROUT; x.drawImage(s, X + i * 9 + ((9 - s.width) >> 1), Y - s.height); } }
     if (this.flash > 0) { x.fillStyle = 'rgba(246,240,200,.3)'; x.fillRect(0, 0, vw, vh); }
     if (!this.input.auto && this.state === 'play' && !this.quiet) { const X = Math.round(this.input.aimX - cx), Y = Math.round(this.input.aimY - cy), o = 3 + Math.round(this.p.recoil); for (const [c, g] of [[INK, 1], ['#f6f0c8', 0]] as const) { x.fillStyle = c; for (const [a, b] of [[-o - 2, 0], [o, 0], [0, -o - 2], [0, o]] as const) x.fillRect(X + a - g, Y + b - g, (b ? 1 : 3) + g * 2, (b ? 3 : 1) + g * 2); } }
   }

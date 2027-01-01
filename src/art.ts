@@ -112,7 +112,7 @@ export const GNOMES: Look[] = [0, 1, 2].map((i) => {
     hat: draw(['......rr.', '.....rrR.', '....rrR..', '...rrrR..', '..rrrrRR.', '.rrrrrRRR', '.RRRRRRRR'], ink), hatY: -7 };
 });
 /** The bruiser: a zombie that grew in the compost. Pumpkin for a head. */
-const PK = { o: '#c4dcb8', O: '#8fb49a', d: '#5f8678', D: '#40605a', y: '#1d2b30', g: '#468232', G: '#25562e' };
+const PK = { o: '#f6ecd4', O: '#dccfb0', d: '#ad9a80', D: '#7a6a5c', y: '#1d2b30', g: '#468232', G: '#25562e' };
 const PUMPKIN = ['........gG.......', '.......gG........', '...ooOOggGOOOd...', '..ooOooOOoOOdOd..', '.ooOooOOOoOOOdOd.', 'ooOoyyOOOooyyOdOd', 'ooOyyyyOOOyyyydOd', 'oOOoOyyOOOyyOOdOd', 'oOOoOOOOyOOOOOdOd', 'oOOyOyOOOOOyOydOd', 'oOOyyyyyyyyyyydOd', '.oOOyyOyyyOyydOd.', '..oOOoOOOoOOdOd..', '...ddOdOOdOddd...'];
 export const BRUISERS: Look[] = [0, 1].map((i) => {
   const base = LOOKS[i * 3 + 5]!, cloth = i ? CLOTHES[0]! : CLOTHES[5]!, ink = { ...base.skin, ...cloth, w: '#d7cfc0', b: '#341c27', y: '#e8c170' };
@@ -219,14 +219,14 @@ export function wordmark(lines: string[], k: number): Sprite {
   return c;
 }
 
-/** Small words that float up. Silkscreen is a pixel font, so its edges are snapped hard. */
+/** Small words that float up. The font is drawn on a pixel grid, so its edges are snapped hard. */
 const words = new Map<string, Sprite>();
 export function label(text: string, colour: string): Sprite {
   const key = text + colour; let s = words.get(key); if (s) return s;
   const [m, mx] = canvas(1, 1); mx.font = '8px Silkscreen'; const w = Math.ceil(mx.measureText(text).width) + 4; void m;
-  const [a, ax] = canvas(w, 12); ax.font = '8px Silkscreen'; ax.textBaseline = 'alphabetic'; ax.fillStyle = '#fff'; ax.fillText(text, 2, 9);
-  const d = ax.getImageData(0, 0, w, 12), on = (i: number, j: number) => i >= 0 && j >= 0 && i < w && j < 12 && d.data[(j * w + i) * 4 + 3]! > 120;
-  const [c, x] = canvas(w, 12);
-  for (let j = 0; j < 12; j++) for (let i = 0; i < w; i++) { if (on(i, j)) { x.fillStyle = colour; x.fillRect(i, j, 1, 1); } else if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1) || on(i, j - 2)) { x.fillStyle = INK; x.fillRect(i, j, 1, 1); } }
+  const h = 12, [a, ax] = canvas(w, h); ax.font = '8px Silkscreen'; ax.textBaseline = 'alphabetic'; ax.fillStyle = '#fff'; ax.fillText(text, 2, 9);
+  const d = ax.getImageData(0, 0, w, h), on = (i: number, j: number) => i >= 0 && j >= 0 && i < w && j < h && d.data[(j * w + i) * 4 + 3]! > 120;
+  const [c, x] = canvas(w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (on(i, j)) { x.fillStyle = colour; x.fillRect(i, j, 1, 1); } else if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1) || on(i, j - 2)) { x.fillStyle = INK; x.fillRect(i, j, 1, 1); } }
   void a; words.set(key, (s = c)); return s;
 }
