@@ -1,23 +1,58 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pixel Garden</title>
-    <meta name="description" content="A small design studio with a garden made of pixels. Click anywhere and something grows." />
-    <meta name="theme-color" content="#62a7c7" />
-    <meta property="og:title" content="Pixel Garden" /><meta property="og:description" content="A small design studio with a garden made of pixels. Click anywhere and something grows." /><meta property="og:image" content="./share.jpg" />
-    <link rel="icon" type="image/png" href="./icon.png" />
-    <script type="module" src="/src/main.ts"></script>
-  </head>
-  <body>
-    <canvas id="garden" aria-hidden="true"></canvas>
-    <header><a href="mailto:hello@pixelgarden.studio">Say hello</a></header>
-    <main>
-      <section class="first"><h1>Pixel Garden</h1><p class="tip">Click anywhere. Something grows.</p></section>
-      <section class="near"><h2>Look closer.</h2><p>Every petal is pixels, and every pixel has a shadow.</p></section>
-      <section class="shed" aria-labelledby="shed"><h2 id="shed">Pick a seed.</h2><div class="packets"></div></section>
-      <section class="night"><h2>It grows at night, too.</h2><p>We’re a small studio. Websites, brands, pixel art and illustration.</p><a href="mailto:hello@pixelgarden.studio">hello@pixelgarden.studio</a></section>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel Garden, a zombie game with no blood in it</title>
+<meta name="description" content="You are a sunflower. Shred zombies into petals, roots and cauliflower, and grow a garden where they fall.">
+<meta name="theme-color" content="#10201f">
+<link rel="icon" href="./icon.png" type="image/png">
+<meta property="og:title" content="Pixel Garden">
+<meta property="og:description" content="You are a sunflower. Shred the zombies, grow the garden.">
+<meta property="og:image" content="./share.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body data-screen="title">
+<canvas id="view" tabindex="-1" aria-label="The garden, seen from above"></canvas>
+<div id="picture" aria-hidden="true"></div>
+
+<main>
+  <section class="title" data-on="title">
+    <h1><span class="sr">Pixel Garden</span></h1>
+    <p>Shred zombies. Grow flowers.</p>
+    <button class="sign" id="play" type="button">Play</button>
+    <p class="keys"><span class="fine">Move with WASD, aim with the mouse, dash with space.</span><span class="thumb">Drag to move. You shoot by yourself.</span></p>
+  </section>
+  <p class="rated" data-on="title"><b>18</b><span>Extreme gardening.<br>No blood at all.</span></p>
+
+  <section class="pick" data-on="pick" aria-labelledby="pick-h">
+    <h2 id="pick-h">Pick a packet</h2>
+    <div id="packets"></div>
+  </section>
+
+  <section class="box" data-on="pause" aria-labelledby="pause-h">
+    <h2 id="pause-h">Paused</h2>
+    <button class="sign" id="resume" type="button">Carry on</button>
+    <button class="plain mute" type="button">Sound on</button>
+    <button class="plain" id="quit" type="button">Leave the garden</button>
+  </section>
+
+  <section class="over" data-on="over" aria-live="polite">
+    <h2 id="grew">You grew 0 flowers.</h2>
+    <p id="how"></p>
+    <div><button class="sign" id="again" type="button">Again</button><button class="plain" id="save" type="button">Save the picture</button></div>
+  </section>
+</main>
+
+<div class="hud" data-on="play pick">
+  <p id="count"><b>0</b><span class="sr"> flowers</span></p>
+  <p id="wave">Wave 1</p>
+  <button class="plain" id="pause" type="button">Pause</button>
+</div>
+<p id="banner" aria-live="polite"></p>
+<button id="dash" type="button" data-on="play">Dash</button>
+<button class="plain mute corner" type="button" data-on="title">Sound on</button>
+<noscript><p class="box">Pixel Garden is a game, so it needs JavaScript.</p></noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
 </html>
