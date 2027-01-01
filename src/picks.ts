@@ -26,7 +26,7 @@ export function packet(p: Pick): Sprite {
 }
 export function offer(g: Game, had: Map<string, number>, rnd = Math.random): Pick[] {
   const pool = PICKS.filter((p) => (p.gun ? g.p.gun !== p.gun : (had.get(p.id) ?? 0) < p.most) && !(p.id === 'pierce' && (g.p.gun === 'trimmer' || g.p.gun === 'hive'))), out: Pick[] = [], guns = pool.filter((p) => p.gun), rest = pool.filter((p) => !p.gun), pull = (a: Pick[]) => { const i = (rnd() * a.length) | 0; out.push(a.splice(i, 1)[0]!); };
-  if (g.p.gun === 'spitter') { pull(guns); pull(guns); pull(rest); } else { if (rnd() < 0.5) pull(guns); while (out.length < 3 && rest.length) pull(rest); }
+  if (g.p.gun === 'spitter') { pull(guns); pull(guns); pull(rest.length ? rest : guns); } else { if (rnd() < 0.5) pull(guns); while (out.length < 3 && (rest.length || guns.length)) pull(rest.length ? rest : guns); }
   if (g.life <= g.mods.petals / 2 && !out.some((p) => p.id === 'petals')) { const food = rest.find((p) => p.id === 'petals'); if (food) out[2] = food; }
   return out;
 }

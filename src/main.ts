@@ -72,7 +72,8 @@ function choose() {
   if (!coarse.matches) box.querySelector('button')!.focus({ preventScroll: true });
 }
 function take(p: Pick) { had.set(p.id, (had.get(p.id) ?? 0) + 1); p.take(game); sound.pick(); sound.music(true); show('play'); keys.clear(); mouse.down = false; game.startWave(); view.focus(); }
-function pause() { show('pause'); sound.stop(); $('#resume').focus(); } function resume() { sound.resume(); show('play'); view.focus(); last = performance.now(); }
+let paused: Screen = 'play';
+function pause() { paused = screen === 'pick' ? 'pick' : 'play'; show('pause'); sound.stop(); $('#resume').focus(); } function resume() { sound.resume(); show(paused); if (paused === 'play') view.focus(); else if (!coarse.matches) $('#packets').querySelector('button')?.focus({ preventScroll: true }); last = performance.now(); }
 function toggleMute() { const m = sound.mute(); for (const b of document.querySelectorAll<HTMLElement>('.mute')) { b.setAttribute('aria-pressed', String(m)); b.textContent = m ? 'Sound off' : 'Sound on'; } }
 let pic: HTMLCanvasElement | null = null;
 function framePicture() {

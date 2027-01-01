@@ -42,7 +42,7 @@ export class Game {
   vw = 480; vh = 300; cam = { x: W / 2, y: H / 2 };
   rnd = Math.random;
   p = this.newPlayer();
-  zeds: Zed[] = []; rests: Rest[] = []; gibs: Gib[] = []; bits: Bit[] = []; vines: Vine[] = []; bolts: Bolt[] = []; flowers: Flower[] = []; floats: Float[] = []; bees: Bee[] = []; suns: { x: number; y: number; t: number }[] = [];
+  zeds: Zed[] = []; rests: Rest[] = []; gibs: Gib[] = []; bits: Bit[] = []; vines: Vine[] = []; bolts: Bolt[] = []; flowers: Flower[] = []; old: Flower[] = []; beds = canvas(W, H); floats: Float[] = []; bees: Bee[] = []; suns: { x: number; y: number; t: number }[] = [];
   mods: Mods = this.newMods();
   wave = 0; queue: Kind[] = []; nextSpawn = 0; grown = 0; kills = 0; time = 0; streak = 0; streakT = 0;
   shake = 0; freeze = 0; slow = 0; flash = 0; kickX = 0; kickY = 0; calm = false; quiet = false;
@@ -60,7 +60,7 @@ export class Game {
   reset(seed?: number) {
     this.rnd = seed === undefined ? Math.random : seeded(seed);
     this.world = makeWorld(); this.p = this.newPlayer(); this.mods = this.newMods();
-    this.zeds = []; this.rests = []; this.gibs = []; this.bits = []; this.vines = []; this.bolts = []; this.flowers = []; this.floats = []; this.bees = []; this.suns = []; this.glows = [];
+    this.zeds = []; this.rests = []; this.gibs = []; this.bits = []; this.vines = []; this.bolts = []; this.flowers = []; this.old = []; this.beds[1].clearRect(0, 0, W, H); this.floats = []; this.bees = []; this.suns = []; this.glows = [];
     this.circle = 1; this.ids = 0; this.rotT = 0; this.wave = 0; this.time = 0; this.grown = 0; this.kills = 0; this.queue = []; this.streak = 0; this.overT = 0; this.clearT = 0; this.slow = 0; this.freeze = 0; this.shake = 0; this.cam.x = this.p.x; this.cam.y = this.p.y;
   }
   startWave(n = this.wave + 1) {
@@ -101,7 +101,7 @@ export class Game {
   }
   say(text: string, x: number, y: number, colour = '#ebede9') { if (this.state !== 'attract' && this.floats.length < 4 && Math.abs(x - this.p.x) + Math.abs(y + 6 - this.p.y) > 44) this.floats.push({ s: label(text, colour), x, y, t: 0 }); }
   glow(x: number, y: number, r: number, t: number, rgb = '255,236,190') { if (this.glows.length < 40) this.glows.push({ x, y, r, t, rgb }); }
-  thump(amount: number, hold = 0) { if (this.calm || this.state === 'attract') amount *= 0.25; if (this.calm) hold = 0; this.shake = Math.min(1, this.shake + amount); this.freeze = Math.max(this.freeze, hold); }
+  thump(amount: number, hold = 0) { if (this.calm) { this.shake = 0; return; } if (this.state === 'attract') amount *= 0.25; this.shake = Math.min(1, this.shake + amount); this.freeze = Math.max(this.freeze, hold); }
 
   plant(x: number, y: number, n: number, bloom: Bloom, wide = 12) {
     const r = this.rnd;
@@ -110,7 +110,15 @@ export class Game {
       if (this.blocked(fx, fy, 0)) continue;
       const b = r() < 0.8 ? bloom : BLOOMS[(r() * BLOOMS.length) | 0]!; this.flowers.push({ x: fx | 0, y: fy | 0, s: b.sprites[(r() * b.sprites.length) | 0]!, t: -i * 0.07 - 0.12, lean: r() * TAU, bloom: b }); this.grown++;
     }
-    while (this.flowers.length > 1500) { const f = this.flowers.shift()!; for (const g of [this.world.paint, this.world.clean]) g.drawImage(f.s, f.x - (f.s.width >> 1), f.y - f.s.height + 1); }
+    while (this.flowers.length > 1500) { const f = this.flowers.shift()!; this.old.push(f); this.bed(f); }
+  }
+
+  /** Past 1,500, the oldest flowers stop swaying and are drawn once on a layer of their own. The mower can still cut them. */
+  bed(f: Flower) { this.beds[1].drawImage(f.s, f.x - (f.s.width >> 1), f.y - f.s.height + 1); }
+  /** Cuts the old flowers under the mower, then redraws the neighbours it clipped. */
+  mow(x: number, y: number) {
+    const gone = this.old.filter((f) => Math.abs(f.x - x) < 21 && Math.abs(f.y - y) < 11); if (!gone.length) return gone; const cut = new Set(gone); this.old = this.old.filter((f) => !cut.has(f));
+    const g = this.beds[1], l = Math.round(x) - 32, t = Math.round(y) - 32, w = 64, h = 46; g.save(); g.beginPath(); g.rect(l, t, w, h); g.clip(); g.clearRect(l, t, w, h); for (const f of this.old) if (Math.abs(f.x - x) < 48 && Math.abs(f.y - y) < 56) this.bed(f); g.restore(); return gone;
   }
 
   /* ---------- taking them apart ---------- */
@@ -133,7 +141,7 @@ export class Game {
     z.dead = true; this.kills++; this.streak++; this.streakT = 2; const b = z.look.bloom;
     if (this.rnd() < 0.3 || z.kind === 'bruiser') this.say(text, z.x, z.y - 28, b.petals[0]); sound.kill(this.streak);
     if (this.rnd() < (this.life < 4 ? 0.06 : 0.02) || (z.kind === 'bruiser' && this.rnd() < 0.4)) this.suns.push({ x: z.x, y: z.y, t: 0 });
-    if (this.mods.compost && this.kills % 30 - this.mods.compost * 7 === 0) this.regrow(1);
+    if (this.mods.compost && this.kills % (30 - this.mods.compost * 7) === 0) this.regrow(1);
     if (this.mods.pods) for (let i = 0; i < 4 + this.mods.pods * 2; i++) { const a = (i / (4 + this.mods.pods * 2)) * TAU + this.rnd(); this.bolts.push({ kind: 'seed', x: z.x, y: z.y, z: 7, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, vz: 0, dmg: 12 * this.mods.dmg, pierce: 0, life: 0.3, hit: new Set([z.id]), foe: false, big: 0 }); }
   }
   worth(z: Zed) { return BORN[z.kind].flowers + (this.streak >= 20 ? 2 : this.streak >= 8 ? 1 : 0); }
@@ -176,7 +184,7 @@ export class Game {
     if (!this.life) this.die(ax, ay);
   }
   die(ax: number, ay: number) {
-    const p = this.p, me: Bloom = { ...BLOOMS[1]!, petals: ['#f6e08a', '#e8c170', '#de9e41'], petal: ['#f6e08a', '#e8c170', '#e8c170', '#de9e41', '#884b2b'] }; p.dead = true; this.state = 'over'; this.overT = 0; this.slow = 1.5; this.thump(1, 0.16); sound.over();
+    const p = this.p, me: Bloom = { ...BLOOMS[1]!, petals: ['#f6e08a', '#e8c170', '#de9e41'], petal: ['#f6e08a', '#e8c170', '#e8c170', '#de9e41', '#884b2b'] }; p.dead = true; this.state = 'over'; this.overT = 0; this.slow = 1.5; this.thump(1, 0.16); sound.saw(false); sound.over();
     this.gib(FACES_ME[2]!, p.x, p.y, 18, ax * 60, ay * 60, me, 40); this.gib(BODY, p.x, p.y, 8, ax * 20, ay * 20, me, 40); this.gib(GUNS[p.gun], p.x, p.y, 10, 0, 0, null, 70); for (let i = 0; i < 6; i++) this.vine(p.x, p.y, 10, 0, 0, 10); for (let i = 0; i < 40; i++) this.gib(HUSK, p.x, p.y, 16, 0, 0, null, 130); this.spray(p.x, p.y, 16, 160, me, 0, 0, 130, 190); this.stain(p.x, p.y, 20, me);
     this.plant(p.x, p.y, 9, me, 16);
   }
@@ -185,7 +193,7 @@ export class Game {
   step(dt: number) {
     if (this.freeze > 0) { this.freeze -= dt; return; }
     if (this.slow > 0) { this.slow -= dt; if (!this.calm) dt *= 0.32; }
-    this.time += dt; this.shake = Math.max(0, this.shake - dt * 2.1); this.flash = Math.max(0, this.flash - dt); this.kickX *= 0.82; this.kickY *= 0.82;
+    this.time += dt; this.shake = this.calm ? 0 : Math.max(0, this.shake - dt * 2.1); this.flash = Math.max(0, this.flash - dt); this.kickX *= 0.82; this.kickY *= 0.82;
     if ((this.streakT -= dt) < 0) this.streak = 0;
     if (this.bot) this.think();
     this.stepPlayer(dt); this.stepBolts(dt); this.stepZeds(dt); this.stepMess(dt); this.stepWave(dt);
@@ -252,7 +260,7 @@ export class Game {
   stepZeds(dt: number) {
     const p = this.p, zs = this.zeds;
     for (const z of zs) {
-      z.t += dt; z.flash -= dt; if (z.rise > 0) { z.rise -= dt; if (this.rnd() < 0.3) this.bit(z.x + (this.rnd() - 0.5) * 12, z.y, 1, (this.rnd() - 0.5) * 30, (this.rnd() - 0.5) * 20, 50, this.rnd() < 0.5 ? '#5d5440' : '#3a3527', 2, 0); continue; }
+      if (z.dead) continue; z.t += dt; z.flash -= dt; if (z.rise > 0) { z.rise -= dt; if (this.rnd() < 0.3) this.bit(z.x + (this.rnd() - 0.5) * 12, z.y, 1, (this.rnd() - 0.5) * 30, (this.rnd() - 0.5) * 20, 50, this.rnd() < 0.5 ? '#5d5440' : '#3a3527', 2, 0); continue; }
       if (z.kind === 'mower') { this.drive(z, dt); continue; }
       const dx = p.x - z.x, dy = p.y - z.y, d = Math.hypot(dx, dy) || 1; let vx = dx / d, vy = dy / d, go = z.speed; if (p.dead) { vx = Math.cos(z.id + z.t * 0.3); vy = Math.sin(z.id * 2 + z.t * 0.3); go *= 0.5; }
       if (z.kind === 'scarecrow' && !p.dead) { if (d < 90) { vx = -vx; vy = -vy; } else if (d < 130) { const q = vx; vx = -vy; vy = q; } z.aim -= dt; if (z.aim < 0 && d < 190) { z.aim = 2.1 + this.rnd(); z.bite = 0.25; const fan = this.wave >= 7 ? 1 : 0, go2 = 92 + this.wave * 3, to = Math.atan2(dy, dx); for (let n = -fan; n <= fan; n++) this.bolts.push({ kind: 'thorn', x: z.x, y: z.y, z: 11, vx: Math.cos(to + n * 0.3) * go2, vy: Math.sin(to + n * 0.3) * go2, vz: 0, dmg: 1, pierce: 0, life: 3, hit: new Set(), foe: true, big: 0 }); } }
@@ -273,8 +281,8 @@ export class Game {
     if (z.mode === 0) { if (Math.abs(dx) > 6) z.face = dx > 0 ? 1 : -1; if (z.aim < 0) { z.mode = 1; z.aim = 2.2; z.dx = dx / d; z.dy = dy / d; sound.rev(); } }
     else {
       const v = 195 + this.wave * 5; z.x += z.dx * v * dt; z.y += z.dy * v * dt * 0.9; if (this.rnd() < 0.8) this.bit(z.x - z.dx * 16, z.y, 2, -z.dx * 50 + (this.rnd() - 0.5) * 50, (this.rnd() - 0.5) * 50, 50, ['#75a743', '#468232', '#a8ca58'][(this.rnd() * 3) | 0]!, 2);
-      let cut = 0; for (let i = this.flowers.length - 1; i >= 0; i--) { const f = this.flowers[i]!; if (Math.abs(f.x - z.x) < 21 && Math.abs(f.y - z.y) < 11) { this.flowers.splice(i, 1); cut++; if (cut < 8) this.spray(f.x, f.y, 5, 4, f.bloom, 0, 0, 70, 80); } } this.grown = Math.max(0, this.grown - cut); const mx = (z.x - 20) | 0, my = (z.y - 9) | 0; if (mx > 0 && my > 0) this.world.paint.drawImage(this.world.clean.canvas, mx, my, 40, 15, mx, my, 40, 15);
-      for (const o of [...this.zeds]) if (o !== z && o.kind !== 'mower' && Math.hypot(o.x - z.x, o.y - z.y) < 23 + o.r * 0.5) { o.rise = 0; this.burst(o, z.dx, z.dy); }
+      let cut = 0; for (let i = this.flowers.length - 1; i >= 0; i--) { const f = this.flowers[i]!; if (Math.abs(f.x - z.x) < 21 && Math.abs(f.y - z.y) < 11) { this.flowers.splice(i, 1); cut++; if (cut < 8) this.spray(f.x, f.y, 5, 4, f.bloom, 0, 0, 70, 80); } } for (const f of this.mow(z.x, z.y)) { cut++; if (cut < 8) this.spray(f.x, f.y, 5, 4, f.bloom, 0, 0, 70, 80); } this.grown = Math.max(0, this.grown - cut); const mx = (z.x - 20) | 0, my = (z.y - 9) | 0; if (mx > 0 && my > 0) this.world.paint.drawImage(this.world.clean.canvas, mx, my, 40, 15, mx, my, 40, 15);
+      for (const o of [...this.zeds]) if (o !== z && !o.dead && o.kind !== 'mower' && Math.hypot(o.x - z.x, o.y - z.y) < 23 + o.r * 0.5) { o.rise = 0; this.burst(o, z.dx, z.dy); }
       const ox = z.x, oy = z.y; this.keepIn(z, 20, false); if (ox !== z.x || oy !== z.y || z.aim < 0) { z.mode = 0; z.aim = 1.25; this.thump(ox !== z.x || oy !== z.y ? 0.4 : 0.05); }
     }
     if (Math.abs(dx) < 26 && Math.abs(dy) < 13 && !p.dead) this.hurt(2, dx / d, dy / d);
@@ -344,7 +352,7 @@ export class Game {
   render(x: CanvasRenderingContext2D) {
     const { vw, vh } = this, sh = this.shake * this.shake * 9, half = [vw / 2, vh / 2] as const; let cx = clamp(this.cam.x - half[0] + this.off.x, 0, W - vw), cy = clamp(this.cam.y - half[1] + this.off.y, 0, H - vh); if (vw > W) cx = (W - vw) / 2; if (vh > H) cy = (H - vh) / 2;
     cx = Math.round(cx + Math.sin(this.time * 71) * sh + this.kickX); cy = Math.round(cy + Math.cos(this.time * 83) * sh + this.kickY); this.seen = { x: cx, y: cy };
-    x.fillStyle = '#10201f'; x.fillRect(0, 0, vw, vh); x.drawImage(this.world.ground, -cx, -cy); const inn = (a: number, b: number, m = 40) => a > cx - m && a < cx + vw + m && b > cy - m && b < cy + vh + m + 30;
+    x.fillStyle = '#10201f'; x.fillRect(0, 0, vw, vh); x.drawImage(this.world.ground, -cx, -cy); if (this.old.length) x.drawImage(this.beds[0], -cx, -cy); const inn = (a: number, b: number, m = 40) => a > cx - m && a < cx + vw + m && b > cy - m && b < cy + vh + m + 30;
     const shade = (a: number, b: number, w: number) => { const X = Math.round(a - cx), Y = Math.round(b - cy); x.fillRect(X - w, Y - 1, w * 2, 3); x.fillRect(X - w + 2, Y - 2, w * 2 - 4, 5); }; x.fillStyle = 'rgba(16,20,31,.42)';
     for (const q of this.world.props) if (q.r && inn(q.x, q.y)) shade(q.x, q.y, q.tall ? 20 : q.r + 4); for (const z of this.zeds) if (inn(z.x, z.y) && z.rise <= 0) shade(z.x, z.y, z.kind === 'mower' ? 24 : z.r + 1); for (const r of this.rests) shade(r.x, r.y, 6); for (const g of this.gibs) if (g.z > 1 && inn(g.x, g.y)) shade(g.x, g.y, 3); for (const b of this.bolts) if (b.kind === 'hive' || b.foe) shade(b.x, b.y, 3); if (!this.p.dead) shade(this.p.x, this.p.y, 7);
     const list: { y: number; go: () => void }[] = [];
