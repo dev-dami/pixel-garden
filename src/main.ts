@@ -17,7 +17,7 @@ const show = (s: Screen) => { screen = s; body.dataset.screen = s; for (const el
 function fit() {
   const d = devicePixelRatio || 1, w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); zoom = Math.max(1, Math.round(Math.sqrt(w * h) / 360));
   game.vw = Math.min(W, Math.ceil(w / zoom)); game.vh = Math.min(H, Math.ceil(h / zoom)); view.width = game.vw; view.height = game.vh; ctx.imageSmoothingEnabled = false; view.style.width = `${(game.vw * zoom) / d}px`; view.style.height = `${(game.vh * zoom) / d}px`; document.documentElement.style.setProperty('--px', `${zoom / d}px`);
-  const tall = innerHeight > innerWidth; game.off = screen === 'title' ? (tall ? { x: 0, y: -Math.round(game.vh * 0.17) } : { x: -Math.round(game.vw * 0.2), y: 0 }) : { x: 0, y: 0 };
+  const tall = innerHeight > innerWidth; game.off = screen === 'title' ? (tall ? { x: 0, y: -Math.round(game.vh * 0.2) } : { x: -Math.round(game.vw * 0.2), y: 0 }) : { x: 0, y: 0 };
   if (screen === 'over') framePicture(); render();
 }
 const logo = wordmark(['Pixel', 'Garden'], 4); logo.setAttribute('aria-hidden', 'true'); logo.className = 'logo'; $('h1').append(logo); logo.style.setProperty('--w', String(logo.width));
@@ -25,7 +25,8 @@ const mark = canvas(9, 12); mark[1].drawImage(BLOOMS[1]!.sprites[0]!, 0, 0); $('
 
 function render() {
   game.render(ctx);
-  if (stick) { for (const [x, y, r, c] of [[stick.x0, stick.y0, 20, 'rgba(246,240,200,.35)'], [stick.x0 + stick.dx * 16, stick.y0 + stick.dy * 16, 8, 'rgba(246,240,200,.8)']] as const) { ctx.fillStyle = c; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j); if (r === 8 ? d < 8 : d < 20 && d > 18) ctx.fillRect(Math.round(x) + i, Math.round(y) + j, 1, 1); } } }
+  if (!stick) return; const disc = (cx: number, cy: number, r: number, c: string, hole = 0) => { ctx.fillStyle = c; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j); if (d < r + 0.3 && d >= hole) ctx.fillRect(Math.round(cx) + i, Math.round(cy) + j, 1, 1); } };
+  disc(stick.x0, stick.y0, 23, INK, 17); disc(stick.x0, stick.y0, 22, '#c09473', 18); const x = stick.x0 + stick.dx * 16, y = stick.y0 + stick.dy * 16; disc(x, y, 11, INK); disc(x, y, 10, '#be772b'); disc(x, y - 1, 9, '#e8c170'); disc(x - 1, y - 2, 4, '#f6e08a');
 }
 
 /* ---------- input ---------- */
@@ -66,7 +67,7 @@ game.on = (what) => {
   if (what === 'clear') choose();
 };
 function choose() {
-  show('pick'); sound.music(false); const three = offer(game, had), box = $('#packets');
+  show('pick'); $('#banner').classList.remove('on'); sound.music(false); const three = offer(game, had), box = $('#packets');
   box.replaceChildren(...three.map((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'packet'; b.style.setProperty('--paper', p.paper[1]); b.style.setProperty('--i', String(i)); const t = document.createElement('span'), n = document.createElement('strong'), s = document.createElement('small'); n.textContent = p.name; s.textContent = p.say; t.append(n, s); b.append(packet(p), t); b.onclick = () => take(p); return b; }));
   if (!coarse.matches) box.querySelector('button')!.focus({ preventScroll: true });
 }
@@ -75,8 +76,8 @@ function pause() { show('pause'); sound.stop(); $('#resume').focus(); } function
 function toggleMute() { const m = sound.mute(); for (const b of document.querySelectorAll<HTMLElement>('.mute')) { b.setAttribute('aria-pressed', String(m)); b.textContent = m ? 'Sound off' : 'Sound on'; } }
 let pic: HTMLCanvasElement | null = null;
 function framePicture() {
-  if (!pic) return; const f = game.flowers, tall = innerHeight > innerWidth, room = tall ? innerHeight * 0.62 : innerHeight, s = Math.max(innerWidth / W, room / H), mid = (k: 'x' | 'y') => (f.length ? f.reduce((n, q) => n + q[k], 0) / f.length : game.p[k]);
-  const x = Math.max(innerWidth - W * s, Math.min(0, innerWidth / 2 - mid('x') * s)), y = tall ? 0 : Math.max(innerHeight - H * s, Math.min(0, innerHeight * 0.4 - mid('y') * s)); pic.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  if (!pic) return; const f = game.flowers, tall = innerHeight > innerWidth, room = tall ? innerHeight - $('.over').offsetHeight : innerHeight, s = Math.max(innerWidth / W, room / H), mid = (k: 'x' | 'y') => (f.length ? f.reduce((n, q) => n + q[k], 0) / f.length : game.p[k]);
+  const x = Math.max(innerWidth - W * s, Math.min(0, innerWidth / 2 - mid('x') * s)), y = tall ? 0 : Math.max(innerHeight - $('.over').offsetHeight - H * s, Math.min(0, (innerHeight - $('.over').offsetHeight) / 2 - mid('y') * s)); pic.style.transform = `translate(${x}px,${y}px) scale(${s})`;
 }
 function end() {
   const n = game.grown, record = n > best; if (record) { best = n; localStorage.setItem('garden-best', String(n)); } sound.music(false); stick = null; show('over');

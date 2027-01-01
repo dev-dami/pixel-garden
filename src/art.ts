@@ -30,12 +30,12 @@ export const white = (s: Sprite) => { let w = whites.get(s); if (!w) whites.set(
 export type Bloom = { name: string; petals: [string, string, string]; heart: string; sprites: Sprite[]; petal: string[] };
 const STEM = { g: '#468232', G: '#25562e', l: '#75a743' };
 const FLOWERS: [string, [string, string, string], string, string[][]][] = [
-  ['tulip', ['#e8c170', '#de9e41', '#be772b'], '#de9e41', [['p.p.p', 'pPpPp', 'PPPPP', 'PdPdP', '.PdP.', '..g..', 'l.g..', 'lgg.l', '.Ggl.', '..G..'], ['.p.p.', 'pPpPp', 'PPPPP', '.PdP.', '..g..', '..gl.', '.lg..', '..G..']]],
+  ['tulip', ['#e884c8', '#c4509c', '#8c3480'], '#c4509c', [['p.p.p', 'pPpPp', 'PPPPP', 'PdPdP', '.PdP.', '..g..', 'l.g..', 'lgg.l', '.Ggl.', '..G..'], ['.p.p.', 'pPpPp', 'PPPPP', '.PdP.', '..g..', '..gl.', '.lg..', '..G..']]],
   ['daisy', ['#ebede9', '#c7cfcc', '#a8b5b2'], '#e8c170', [['..p.p..', '.ppPpp.', 'pphhhpp', '.PhhhP.', 'pPhhhPp', '..PpP..', '..P.P..', '...g...', '.l.g...', '..gg.l.', '...Gl..', '...G...'], ['.p.p.', 'pphpp', '.hhh.', 'PPhPP', '.P.P.', '..g..', '.lg..', '..G..']]],
   ['cornflower', ['#73bed3', '#4f8fba', '#3c5e8b'], '#253a5e', [['.p.p.p.', 'p.pPp.p', '.pPhPp.', 'pPhhhPp', '.pPhPp.', 'P.PPP.P', '..dgd..', '...g...', '.l.g.l.', '..gGg..', '...G...'], ['p.p.p', '.pPp.', 'pPhPp', '.PPP.', '..g..', '..gl.', '..G..']]],
   ['lilac', ['#a4a0e8', '#7a67c7', '#50409a'], '#e8c170', [['...p...', '..pPp..', '..PpP..', '.pPpPp.', '.PpPdP.', 'pPdPpPp', '.PpPdP.', '..dPd..', '...g...', '.l.gl..', '..gg...', '...G...'], ['..p..', '.pPp.', '.PpP.', 'pPdPp', '.dPd.', '..g..', '.lg..', '..G..']]],
-  ['peony', ['#f0b8d0', '#df84a5', '#c65197'], '#e8c170', [['..ppp..', '.pPPPp.', 'pPpppPp', 'PpPhPpP', 'PPpPpPP', '.dPPPd.', '..ddd..', '...g...', '.l.g.l.', '..gGg..', '...G...'], ['.ppp.', 'pPpPp', 'PphpP', 'dPPPd', '.dgd.', '..gl.', '..G..']]],
-  ['marigold', ['#f2a65a', '#da863e', '#be5f2b'], '#e8c170', [['.pp.pp.', 'pPpPpPp', 'pPhPhPp', '.PhhhP.', 'pPhPhPp', 'PdPPPdP', '.dd.dd.', '...g...', '...gl..', '.l.g...', '..gG...', '...G...'], ['.p.p.', 'pPpPp', '.PhP.', 'pPdPp', '.d.d.', '..g..', '.lG..']]],
+  ['peony', ['#fbe3ea', '#f2b4cc', '#d884a8'], '#e8c170', [['..ppp..', '.pPPPp.', 'pPpppPp', 'PpPhPpP', 'PPpPpPP', '.dPPPd.', '..ddd..', '...g...', '.l.g.l.', '..gGg..', '...G...'], ['.ppp.', 'pPpPp', 'PphpP', 'dPPPd', '.dgd.', '..gl.', '..G..']]],
+  ['marigold', ['#e6f0a4', '#c2da6c', '#8fae48'], '#e8c170', [['.pp.pp.', 'pPpPpPp', 'pPhPhPp', '.PhhhP.', 'pPhPhPp', 'PdPPPdP', '.dd.dd.', '...g...', '...gl..', '.l.g...', '..gG...', '...G...'], ['.p.p.', 'pPpPp', '.PhP.', 'pPdPp', '.d.d.', '..g..', '.lG..']]],
   ['mint', ['#a8e0c0', '#5fc2a0', '#3a8f80'], '#ebede9', [['..pPp..', '.pPPPp.', 'pPP.PPp', 'pP.h.Pp', 'PPh.hPP', 'dP.h.Pd', '.dPPPd.', '..dgd..', '...g...', '.lgg...', '...Gl..', '...G...'], ['.pPp.', 'pPhPp', 'PhhhP', 'dPhPd', '.dgd.', '..g..', '..G..']]],
 ];
 export const BLOOMS: Bloom[] = FLOWERS.map(([name, petals, heart, art]) => {
@@ -112,7 +112,7 @@ export const GNOMES: Look[] = [0, 1, 2].map((i) => {
     hat: draw(['......rr.', '.....rrR.', '....rrR..', '...rrrR..', '..rrrrRR.', '.rrrrrRRR', '.RRRRRRRR'], ink), hatY: -7 };
 });
 /** The bruiser: a zombie that grew in the compost. Pumpkin for a head. */
-const PK = { o: '#f2a65a', O: '#da863e', d: '#be5f2b', D: '#884b2b', y: '#f6e08a', g: '#468232', G: '#25562e' };
+const PK = { o: '#c4dcb8', O: '#8fb49a', d: '#5f8678', D: '#40605a', y: '#1d2b30', g: '#468232', G: '#25562e' };
 const PUMPKIN = ['........gG.......', '.......gG........', '...ooOOggGOOOd...', '..ooOooOOoOOdOd..', '.ooOooOOOoOOOdOd.', 'ooOoyyOOOooyyOdOd', 'ooOyyyyOOOyyyydOd', 'oOOoOyyOOOyyOOdOd', 'oOOoOOOOyOOOOOdOd', 'oOOyOyOOOOOyOydOd', 'oOOyyyyyyyyyyydOd', '.oOOyyOyyyOyydOd.', '..oOOoOOOoOOdOd..', '...ddOdOOdOddd...'];
 export const BRUISERS: Look[] = [0, 1].map((i) => {
   const base = LOOKS[i * 3 + 5]!, cloth = i ? CLOTHES[0]! : CLOTHES[5]!, ink = { ...base.skin, ...cloth, w: '#d7cfc0', b: '#341c27', y: '#e8c170' };
@@ -137,10 +137,12 @@ export const INSIDES = {
   bean: draw(['.pP.', 'pPPd', 'pPd.', '.dd.'], { p: '#ac98c4', P: '#7a67c7', d: '#50409a' }),
   radish: draw(['g.g..', '.gG..', '.pPP.', 'pPPPd', 'pPPPd', '.Pdd.', '..w..', '..w..'], { p: '#f0b8d0', P: '#df84a5', d: '#a8578c', g: '#75a743', G: '#468232', w: '#ebede9' }),
   bulb: draw(['..g..', '..g..', '.yYy.', 'yYyYd', 'yYyYd', '.ddd.', '.w.w.'], { y: '#e7d5b3', Y: '#d7b594', d: '#ad7757', g: '#75a743', w: '#ebede9' }),
+  cabbage: draw(['..lGGl...', '.lGwwGGl.', 'lGwGGwwGl', 'GwGwwGwwG', 'GwwGwwGwG', '.lwwwwwl.'], { l: '#a8ca58', G: '#75a743', w: '#e4f0c0' }),
+  onion: draw(['..ppp..', '.pwwwp.', 'pwPPPwp', 'pwPwPwp', 'pwPPPwp', '.pwwwp.', '..rrr..'], { p: '#a86cb8', P: '#c8a0d8', w: '#f4ecf4', r: '#a8b5b2' }),
   eye: draw(['ww', 'wp'], { w: '#ebede9', p: INK }),
   pod: draw(['.llll.', 'lgygyl', '.gggg.'], { l: '#a8ca58', g: '#75a743', y: '#d0da91' }),
 };
-export const VEG = [INSIDES.root, INSIDES.rib, INSIDES.bean, INSIDES.radish, INSIDES.bulb, INSIDES.pod, INSIDES.root, INSIDES.bean];
+export const VEG = [INSIDES.cabbage, INSIDES.onion, INSIDES.cabbage, INSIDES.root, INSIDES.rib, INSIDES.bean, INSIDES.radish, INSIDES.bulb, INSIDES.pod, INSIDES.root, INSIDES.bean];
 export const CHUNKS = (ink: string[]): Sprite[] => [draw(['ab', 'bb'], { a: ink[0]!, b: ink[1]! }), draw(['ab.', 'bbb'], { a: ink[0]!, b: ink[1]! }), draw(['a', 'b'], { a: ink[0]!, b: ink[1]! })];
 
 /* ---------- the mower ---------- */

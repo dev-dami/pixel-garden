@@ -30,7 +30,7 @@ const STONES = [
   ['..aaaa......', '.abbbbk.....', '.abbbbbk....', '.abddbbbk...', '.abbbbbbbc..', '.abdddbbbc..', '.abbbbbbbc..', 'mabbbbbbcmm.', 'mmcccccccmm.'],
 ];
 const lamp = draw(['....kkk....', '...kyyyk...', '..kywwwyk..', '..kywwwyk..', '..kyywyyk..', '..kkkkkkk..', '....kSk....', '....kSk....', '....kSk....', '....kSk....', '....kSk....', '....kSk....', '....kSk....', '....kSk....', '....kSk....', '....kSk....', '...kkSkk...', '...kSSSk...'], { k: '#202e37', S: '#577277', y: '#e8c170', w: '#f6f0c8' });
-const gourd = draw(['....gG...', '..ooOgOd.', '.ooOOoOdd', 'ooOOOoOOd', 'ooOOOoOOd', 'oOOOOoOdd', '.dOdOOdd.'], { o: '#f2a65a', O: '#da863e', d: '#be5f2b', g: '#75a743', G: '#25562e' });
+const gourd = draw(['....gG...', '..ooOgOd.', '.ooOOoOdd', 'ooOOOoOOd', 'ooOOOoOOd', 'oOOOOoOdd', '.dOdOOdd.'], { o: '#b8d0b0', O: '#86a890', d: '#5a7c72', g: '#75a743', G: '#25562e' });
 const cabbage = draw(['..lGlG..', '.lggGgl.', 'lgGllGgG', 'gGlhhlGg', 'lgGllGgG', '.GgggGG.'], { l: '#a8ca58', g: '#75a743', G: '#468232', h: '#d0da91' });
 const barrow = draw(['....................', 'oooooooooooooo......', 'oeeeEeeeEeeEeoo.....', '.oOOOOOOOOOOOoo..bbb', '..oOOOOOOOOOOobbbb..', '...oOOOOOOOOobb.....', '.kkkdddddddd.b......', 'krrrk.b...b.........', 'krWrk..b..b.........', 'krrrk...b.b.........', '.kkk....kkk.........'], { o: '#73bed3', O: '#3c7ca0', d: '#253a5e', e: '#4d2b32', E: '#7a4841', b: '#ad7757', k: '#202e37', r: '#577277', W: '#c7cfcc' });
 const can = draw(['.....kkk...', '....k...k..', '..ssssss.k.', '..sSSSSd.kw', 'ws.SSSSdkw.', '.wwSSSSd...', '..wSSSSd...', '...dddd....'], { s: '#a4dddb', S: '#4f8fba', d: '#253a5e', k: '#3c5e8b', w: '#c7cfcc' });
@@ -50,7 +50,7 @@ function pond(): Sprite {
 export function makeWorld(): World {
   const [ground, paint] = canvas(W, H), rnd = seeded(11), a = noise(4), b = noise(9), p = noise(21), img = paint.createImageData(W, H);
   const rgb = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] as const;
-  const grass = ['#1d3f35', '#24503a', '#2f6440', '#3f7a42'].map(rgb), soil = ['#3c2733', '#4d2b32', '#63403c', '#7a5548'].map(rgb);
+  const grass = ['#28553c', '#2d5d3f', '#336642'].map(rgb), soil = ['#4b4431', '#564d37', '#635940'].map(rgb);
   const px = W / 2, py = H / 2;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const d = BAYER[(y % 4) * 4 + (x % 4)]!, wob = (p(x / 26, y / 26) - 0.5) * 26;
@@ -58,26 +58,26 @@ export function makeWorld(): World {
     const ring = Math.abs(Math.hypot((x - px) / 1.25, y - py) + wob * 0.5 - 92), arms = Math.min(Math.abs(y - py + wob) + (Math.abs(x - px) < 112 ? 99 : 0), Math.abs(x - px + wob) + (Math.abs(y - py) < 90 ? 99 : 0)), path = Math.min(ring, arms);
     const v = a(x / 46, y / 46) * 0.65 + b(x / 15, y / 15) * 0.35;
     let t: readonly number[];
-    if (path < 13 + (d - 0.5) * 5) t = soil[Math.max(0, Math.min(3, Math.floor(b(x / 9, y / 9) * 2.6 + d * 1.2 - (path > 10 ? 0.9 : 0))))]!;
-    else t = grass[Math.max(0, Math.min(3, Math.floor(v * 4.3 - 0.55 + (d - 0.5) * 0.95)))]!;
+    if (path < 13 + (b(x / 5, y / 5) - 0.5) * 5) t = soil[path > 11 ? 0 : Math.max(0, Math.min(2, Math.floor(b(x / 13, y / 13) * 2.9 + (d - 0.5) * 0.12)))]!;
+    else t = grass[Math.max(0, Math.min(2, Math.floor(v * 4 - 0.5 + (d - 0.5) * 0.1)))]!;
     const i = (y * W + x) * 4; img.data[i] = t[0]!; img.data[i + 1] = t[1]!; img.data[i + 2] = t[2]!; img.data[i + 3] = 255;
   }
   paint.putImageData(img, 0, 0);
   const dot = (c: string, x: number, y: number, w = 1, h = 1) => { paint.fillStyle = c; paint.fillRect(x | 0, y | 0, w, h); };
-  for (let i = 0; i < 2600; i++) { const x = rnd() * W, y = rnd() * H, c = rnd() < 0.5 ? '#468232' : '#4f8f48'; if (rnd() < 0.7) { dot(c, x, y, 1, 3); dot(c, x + 2, y + 1, 1, 2); dot('#1d3f35', x, y + 3, 3, 1); } else dot(rnd() < 0.5 ? '#75a743' : '#1d3f35', x, y); }
+  for (let i = 0; i < 1500; i++) { const x = rnd() * W, y = rnd() * H, c = rnd() < 0.5 ? '#468232' : '#4f8f48'; if (rnd() < 0.7) { dot(c, x, y, 1, 3); dot(c, x + 2, y + 1, 1, 2); dot('#234c37', x, y + 3, 3, 1); } else dot(rnd() < 0.5 ? '#5b9a4e' : '#234c37', x, y); }
   for (let i = 0; i < 160; i++) { const x = rnd() * W, y = rnd() * H; dot(STONE.d, x, y + 1, 4, 2); dot(STONE.c, x, y, 3, 2); dot(STONE.b, x, y, 2, 1); }
 
   const props: Prop[] = [], add = (art: Sprite, x: number, y: number, r: number, more: Partial<Prop> = {}) => { props.push({ x, y, r, art, ox: art.width >> 1, oy: art.height - 2, tall: art.height > 26, ...more }); };
   /* vegetable beds */
   for (const [bx, by, kind] of [[150, 140, 0], [W - 250, H - 190, 1]] as const) {
-    for (let j = 0; j < 4; j++) { const y = by + j * 17; dot('#2a1a24', bx - 2, y - 2, 104, 13); for (let i = 0; i < 100; i++) { dot(i % 3 ? '#4d2b32' : '#63403c', bx + i, y + ((i * 5) % 3), 1, 7); dot('#3c2733', bx + i, y + 7, 1, 2); } }
+    for (let j = 0; j < 4; j++) { const y = by + j * 17; dot('#2b2a20', bx - 2, y - 2, 104, 13); for (let i = 0; i < 100; i++) { dot(i % 3 ? '#4b4431' : '#5d5440', bx + i, y + ((i * 5) % 3), 1, 7); dot('#3a3527', bx + i, y + 7, 1, 2); } }
     for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) if (rnd() < 0.72) add(kind ? gourd : cabbage, bx + 9 + i * 16, by + 8 + j * 17, 0);
   }
   paint.drawImage(pond(), px - 52, py - 35);
   /* graves, in rows that have seen better days */
   for (const [gx, gy] of [[W - 260, 120], [150, H - 200]] as const) for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) {
     if (rnd() < 0.14) continue; const x = gx + i * 34 + rnd() * 6, y = gy + j * 40 + rnd() * 5;
-    dot('#3c2733', x - 7, y + 1, 14, 15); for (let n = 0; n < 50; n++) dot(rnd() < 0.5 ? '#4d2b32' : '#63403c', x - 7 + rnd() * 14, y + 1 + rnd() * 15);
+    dot('#3a3527', x - 7, y + 1, 14, 15); for (let n = 0; n < 50; n++) dot(rnd() < 0.5 ? '#4b4431' : '#5d5440', x - 7 + rnd() * 14, y + 1 + rnd() * 15);
     add(draw(STONES[(rnd() * 3) | 0]!, STONE), x, y, 5);
   }
   const greens = [['#19332d', '#25562e', '#3a7038', '#6a9c40'], ['#1b2f3a', '#245048', '#3a7a68', '#73b08a'], ['#3c2733', '#7a4841', '#be772b', '#e8c170']];

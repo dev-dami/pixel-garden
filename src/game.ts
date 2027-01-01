@@ -81,16 +81,16 @@ export class Game {
   }
 
   /* ---------- mess ---------- */
-  soil(x: number, y: number) { const k = this.world.paint; for (let i = 0; i < 34; i++) { const a = this.rnd() * TAU, d = Math.sqrt(this.rnd()) * 9; k.fillStyle = ['#3c2733', '#4d2b32', '#63403c', '#2a1a24'][(this.rnd() * 4) | 0]!; k.fillRect((x + Math.cos(a) * d) | 0, (y + Math.sin(a) * d * 0.5) | 0, 2, 1); } }
+  soil(x: number, y: number) { const k = this.world.paint; for (let i = 0; i < 34; i++) { const a = this.rnd() * TAU, d = Math.sqrt(this.rnd()) * 9; k.fillStyle = ['#3a3527', '#4b4431', '#5d5440', '#2b2a20'][(this.rnd() * 4) | 0]!; k.fillRect((x + Math.cos(a) * d) | 0, (y + Math.sin(a) * d * 0.5) | 0, 2, 1); } }
   bit(x: number, y: number, z: number, vx: number, vy: number, vz: number, c: string, size = 1, flutter = 1) { if (this.bits.length < 1500) this.bits.push({ x, y, z, vx, vy, vz, c, size, t: this.rnd() * 9, flutter }); }
   spray(x: number, y: number, z: number, n: number, bloom: Bloom, ax = 0, ay = 0, power = 60, up = 70) {
     const r = this.rnd;
-    for (let i = 0; i < n; i++) { const a = r() * TAU, s = r() * power; this.bit(x, y, z, Math.cos(a) * s + ax * (0.4 + r()), Math.sin(a) * s * 0.7 + ay * (0.4 + r()), r() * up + 12, r() < 0.14 ? ['#a8ca58', '#75a743', '#ebede9'][(r() * 3) | 0]! : bloom.petal[(r() * 5) | 0]!, r() < 0.45 ? 2 : r() < 0.12 ? 3 : 1); }
+    n = Math.ceil(n * 0.62); for (let i = 0; i < n; i++) { const a = r() * TAU, s = r() * power; this.bit(x, y, z, Math.cos(a) * s + ax * (0.4 + r()), Math.sin(a) * s * 0.7 + ay * (0.4 + r()), r() * up + 12, r() < 0.14 ? ['#a8ca58', '#75a743', '#ebede9'][(r() * 3) | 0]! : bloom.petal[(r() * 5) | 0]!, r() < 0.62 ? 3 : 2); }
   }
   /** Petals and sap trodden into the lawn for good. */
   stain(x: number, y: number, size: number, bloom: Bloom, ax = 0, ay = 0) {
-    const k = this.world.paint, r = this.rnd, n = size * 5;
-    for (let i = 0; i < n; i++) { const a = r() * TAU, d = r() * size, go = r() * r(); k.fillStyle = r() < 0.5 ? bloom.petals[2] : bloom.petal[(r() * 5) | 0]!; const px = x + Math.cos(a) * d + ax * go, py = y + Math.sin(a) * d * 0.6 + ay * go, s = d < size * 0.5 && r() < 0.6 ? 2 : 1; k.fillRect(px | 0, py | 0, s + (r() < 0.3 ? 1 : 0), s); }
+    const k = this.world.paint, r = this.rnd, n = size * 1.3;
+    for (let i = 0; i < n; i++) { const a = r() * TAU, d = r() * size, go = r() * r(); k.fillStyle = r() < 0.5 ? bloom.petals[2] : bloom.petal[(r() * 5) | 0]!; const px = x + Math.cos(a) * d + ax * go, py = y + Math.sin(a) * d * 0.6 + ay * go, s = d < size * 0.6 ? 3 : 2; k.fillRect(px | 0, py | 0, s + (r() < 0.5 ? 1 : 0), s - (r() < 0.4 ? 1 : 0)); }
   }
   gib(s: Sprite, x: number, y: number, z: number, ax: number, ay: number, bloom: Bloom | null, power = 70, keep = true) { const r = this.rnd, a = r() * TAU, v = (0.35 + r() * 0.65) * power; if (this.gibs.length < 220) this.gibs.push({ s, x, y, z, vx: Math.cos(a) * v + ax, vy: Math.sin(a) * v * 0.7 + ay, vz: 70 + r() * 90, a: r() * 8, va: (r() - 0.5) * 34, bloom, rest: 0, keep }); }
   vine(x: number, y: number, z: number, ax: number, ay: number, len = 9) {
@@ -99,7 +99,7 @@ export class Game {
     for (let i = 0; i < len; i++) { const s = (1 - i / len) * 2 + 0.5, w = a + i * curl, vx = (Math.cos(a) * 46 + ax + Math.cos(w) * 95) * s / 60, vy = (Math.sin(a) * 32 + ay + Math.sin(w) * 75) * s / 60, vz = (40 + r() * 70) * s / 60; p.push({ x, y, z, ox: x - vx, oy: y - vy, oz: z - vz }); }
     this.vines.push({ p, t: 0, c: pink ? '#f0b8d0' : '#a8ca58', d: pink ? '#c65197' : '#468232' });
   }
-  say(text: string, x: number, y: number, colour = '#ebede9') { if (this.state !== 'attract' && this.floats.length < 7) this.floats.push({ s: label(text, colour), x, y, t: 0 }); }
+  say(text: string, x: number, y: number, colour = '#ebede9') { if (this.state !== 'attract' && this.floats.length < 4 && Math.abs(x - this.p.x) + Math.abs(y + 6 - this.p.y) > 44) this.floats.push({ s: label(text, colour), x, y, t: 0 }); }
   glow(x: number, y: number, r: number, t: number, rgb = '255,236,190') { if (this.glows.length < 40) this.glows.push({ x, y, r, t, rgb }); }
   thump(amount: number, hold = 0) { if (this.calm || this.state === 'attract') amount *= 0.25; if (this.calm) hold = 0; this.shake = Math.min(1, this.shake + amount); this.freeze = Math.max(this.freeze, hold); }
 
@@ -155,7 +155,7 @@ export class Game {
     if (r() < 0.5 && !big) this.gib(l.head, z.x, z.y, 18, ux * 60, uy * 60, b, go); else { this.gib(l.skull, z.x, z.y, 18, ux * 50, uy * 50, b, go); this.gib(INSIDES.brain, z.x, z.y, 20, ux * 40, uy * 40, b, go); this.gib(INSIDES.eye, z.x, z.y, 18, 0, 0, null, go); this.gib(INSIDES.eye, z.x, z.y, 18, 0, 0, null, go); }
     if (!z.crawl) for (let i = 0; i < 2; i++) this.gib(l.leg, z.x, z.y, 4, ux * 40, uy * 40, b, go); for (let i = 0; i < z.arms; i++) this.gib(l.arm, z.x, z.y, 11, ux * 50, uy * 50, b, go); if (l.hat) this.gib(l.hat, z.x, z.y, 24, 0, 0, null, go);
     this.gib(l.top, z.x, z.y, 11, ux * 50, uy * 50, b, go); this.gib(l.bottom, z.x, z.y, 7, ux * 50, uy * 50, b, go);
-    for (let i = 0; i < (big ? 9 : 4); i++) this.gib(VEG[(r() * VEG.length) | 0]!, z.x, z.y, 10, ux * 30, uy * 30, b, go); for (let i = 0; i < (big ? 7 : 3); i++) this.vine(z.x, z.y, 9, ux * 30, uy * 30, 11); if (big) for (const c of [...CHUNKS(['#f2a65a', '#da863e']), ...CHUNKS(['#da863e', '#be5f2b'])]) this.gib(c, z.x, z.y, 20, 0, 0, b, go);
+    for (let i = 0; i < (big ? 9 : 4); i++) this.gib(VEG[(r() * VEG.length) | 0]!, z.x, z.y, 10, ux * 30, uy * 30, b, go); for (let i = 0; i < (big ? 7 : 3); i++) this.vine(z.x, z.y, 9, ux * 30, uy * 30, 11); if (big) for (const c of [...CHUNKS(['#c4dcb8', '#8fb49a']), ...CHUNKS(['#8fb49a', '#5f8678'])]) this.gib(c, z.x, z.y, 20, 0, 0, b, go);
     this.spray(z.x, z.y, 10, big ? 170 : 78, b, ux * 30, uy * 30, big ? 150 : 110, big ? 190 : 140); this.stain(z.x, z.y, big ? 24 : 15, b, ux * 24, uy * 18); this.glow(z.x, z.y - 8, big ? 70 : 44, 0.14, '255,240,225'); this.plant(z.x, z.y, this.worth(z), b, big ? 22 : 13); this.thump(big ? 0.45 : 0.2, big ? 0.09 : 0.04);
   }
   wreck(z: Zed) {
@@ -176,7 +176,7 @@ export class Game {
     if (!this.life) this.die(ax, ay);
   }
   die(ax: number, ay: number) {
-    const p = this.p, me = BLOOMS[5]!; p.dead = true; this.state = 'over'; this.overT = 0; this.slow = 1.5; this.thump(1, 0.16); sound.over();
+    const p = this.p, me: Bloom = { ...BLOOMS[1]!, petals: ['#f6e08a', '#e8c170', '#de9e41'], petal: ['#f6e08a', '#e8c170', '#e8c170', '#de9e41', '#884b2b'] }; p.dead = true; this.state = 'over'; this.overT = 0; this.slow = 1.5; this.thump(1, 0.16); sound.over();
     this.gib(FACES_ME[2]!, p.x, p.y, 18, ax * 60, ay * 60, me, 40); this.gib(BODY, p.x, p.y, 8, ax * 20, ay * 20, me, 40); this.gib(GUNS[p.gun], p.x, p.y, 10, 0, 0, null, 70); for (let i = 0; i < 6; i++) this.vine(p.x, p.y, 10, 0, 0, 10); for (let i = 0; i < 40; i++) this.gib(HUSK, p.x, p.y, 16, 0, 0, null, 130); this.spray(p.x, p.y, 16, 160, me, 0, 0, 130, 190); this.stain(p.x, p.y, 20, me);
     this.plant(p.x, p.y, 9, me, 16);
   }
@@ -252,7 +252,7 @@ export class Game {
   stepZeds(dt: number) {
     const p = this.p, zs = this.zeds;
     for (const z of zs) {
-      z.t += dt; z.flash -= dt; if (z.rise > 0) { z.rise -= dt; if (this.rnd() < 0.3) this.bit(z.x + (this.rnd() - 0.5) * 12, z.y, 1, (this.rnd() - 0.5) * 30, (this.rnd() - 0.5) * 20, 50, this.rnd() < 0.5 ? '#63403c' : '#3c2733', 2, 0); continue; }
+      z.t += dt; z.flash -= dt; if (z.rise > 0) { z.rise -= dt; if (this.rnd() < 0.3) this.bit(z.x + (this.rnd() - 0.5) * 12, z.y, 1, (this.rnd() - 0.5) * 30, (this.rnd() - 0.5) * 20, 50, this.rnd() < 0.5 ? '#5d5440' : '#3a3527', 2, 0); continue; }
       if (z.kind === 'mower') { this.drive(z, dt); continue; }
       const dx = p.x - z.x, dy = p.y - z.y, d = Math.hypot(dx, dy) || 1; let vx = dx / d, vy = dy / d, go = z.speed; if (p.dead) { vx = Math.cos(z.id + z.t * 0.3); vy = Math.sin(z.id * 2 + z.t * 0.3); go *= 0.5; }
       if (z.kind === 'scarecrow' && !p.dead) { if (d < 90) { vx = -vx; vy = -vy; } else if (d < 130) { const q = vx; vx = -vy; vy = q; } z.aim -= dt; if (z.aim < 0 && d < 190) { z.aim = 2.1 + this.rnd(); z.bite = 0.25; const fan = this.wave >= 7 ? 1 : 0, go2 = 92 + this.wave * 3, to = Math.atan2(dy, dx); for (let n = -fan; n <= fan; n++) this.bolts.push({ kind: 'thorn', x: z.x, y: z.y, z: 11, vx: Math.cos(to + n * 0.3) * go2, vy: Math.sin(to + n * 0.3) * go2, vz: 0, dmg: 1, pierce: 0, life: 3, hit: new Set(), foe: true, big: 0 }); } }
@@ -273,7 +273,7 @@ export class Game {
     if (z.mode === 0) { if (Math.abs(dx) > 6) z.face = dx > 0 ? 1 : -1; if (z.aim < 0) { z.mode = 1; z.aim = 2.2; z.dx = dx / d; z.dy = dy / d; sound.rev(); } }
     else {
       const v = 195 + this.wave * 5; z.x += z.dx * v * dt; z.y += z.dy * v * dt * 0.9; if (this.rnd() < 0.8) this.bit(z.x - z.dx * 16, z.y, 2, -z.dx * 50 + (this.rnd() - 0.5) * 50, (this.rnd() - 0.5) * 50, 50, ['#75a743', '#468232', '#a8ca58'][(this.rnd() * 3) | 0]!, 2);
-      let cut = 0; for (let i = this.flowers.length - 1; i >= 0; i--) { const f = this.flowers[i]!; if (Math.abs(f.x - z.x) < 21 && Math.abs(f.y - z.y) < 11) { this.flowers.splice(i, 1); cut++; if (cut < 8) this.spray(f.x, f.y, 5, 4, f.bloom, 0, 0, 70, 80); } } this.grown = Math.max(0, this.grown - cut); const k = this.world.paint; k.fillStyle = 'rgba(58,112,56,.35)'; k.fillRect((z.x - 8) | 0, (z.y - 6) | 0, 16, 10);
+      let cut = 0; for (let i = this.flowers.length - 1; i >= 0; i--) { const f = this.flowers[i]!; if (Math.abs(f.x - z.x) < 21 && Math.abs(f.y - z.y) < 11) { this.flowers.splice(i, 1); cut++; if (cut < 8) this.spray(f.x, f.y, 5, 4, f.bloom, 0, 0, 70, 80); } } this.grown = Math.max(0, this.grown - cut); const mx = (z.x - 20) | 0, my = (z.y - 9) | 0; if (mx > 0 && my > 0) this.world.paint.drawImage(this.world.clean.canvas, mx, my, 40, 15, mx, my, 40, 15);
       for (const o of [...this.zeds]) if (o !== z && o.kind !== 'mower' && Math.hypot(o.x - z.x, o.y - z.y) < 23 + o.r * 0.5) { o.rise = 0; this.burst(o, z.dx, z.dy); }
       const ox = z.x, oy = z.y; this.keepIn(z, 20, false); if (ox !== z.x || oy !== z.y || z.aim < 0) { z.mode = 0; z.aim = 1.25; this.thump(ox !== z.x || oy !== z.y ? 0.4 : 0.05); }
     }
@@ -285,13 +285,13 @@ export class Game {
     const k = this.world.paint; if ((this.rotT -= dt) < 0) { this.rotT = 1.2; this.rot(0.075); }
     for (let i = this.gibs.length - 1; i >= 0; i--) {
       const g = this.gibs[i]!; if (g.rest > 0) { g.rest -= dt; if (g.rest <= 0) { if (g.keep) { k.save(); k.translate(Math.round(g.x), Math.round(g.y)); k.rotate((Math.round(g.a) * Math.PI) / 4); k.drawImage(g.s, -g.s.width >> 1, -g.s.height >> 1); k.restore(); } this.gibs.splice(i, 1); } continue; }
-      g.vz -= 330 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; g.a += g.va * dt; if (g.bloom && this.rnd() < 0.55) this.bit(g.x, g.y, g.z, g.vx * 0.2, g.vy * 0.2, 10, g.bloom.petal[(this.rnd() * 5) | 0]!, this.rnd() < 0.4 ? 2 : 1);
+      g.vz -= 330 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; g.a += g.va * dt; if (g.bloom && this.rnd() < 0.3) this.bit(g.x, g.y, g.z, g.vx * 0.2, g.vy * 0.2, 10, g.bloom.petal[(this.rnd() * 5) | 0]!, 2);
       if (g.x < 30 || g.x > W - 30) { g.vx *= -0.5; g.x = clamp(g.x, 30, W - 30); } if (g.y < EDGE || g.y > H - 22) { g.vy *= -0.5; g.y = clamp(g.y, EDGE, H - 22); }
       if (g.z <= 0) { g.z = 0; if (g.bloom && g.vz < -60) this.stain(g.x, g.y, 4, g.bloom, g.vx * 0.06, g.vy * 0.06); if (g.vz < -75) { g.vz *= -0.36; g.vx *= 0.55; g.vy *= 0.55; g.va *= 0.5; } else { g.rest = 0.35; g.a = Math.round(g.a); } }
     }
     for (let i = this.bits.length - 1; i >= 0; i--) {
       const b = this.bits[i]!; b.t += dt; b.vz -= 210 * dt; if (b.vz < -46 * (b.flutter || 9)) b.vz = -46 * (b.flutter || 9); const f = 1 - dt * 1.7; b.vx *= f; b.vy *= f; b.x += (b.vx + Math.sin(b.t * 7) * 11 * b.flutter) * dt; b.y += b.vy * dt; b.z += b.vz * dt;
-      if (b.z <= 0) { if (this.rnd() < 0.5) { k.fillStyle = b.c; k.fillRect(b.x | 0, b.y | 0, b.size > 1 ? 2 : 1, 1); } const last = this.bits.pop()!; if (i < this.bits.length) this.bits[i] = last; }
+      if (b.z <= 0) { if (this.rnd() < 0.5) { k.fillStyle = b.c; k.fillRect(b.x | 0, b.y | 0, b.size, Math.max(1, b.size - 1)); } const last = this.bits.pop()!; if (i < this.bits.length) this.bits[i] = last; }
     }
     for (let i = this.vines.length - 1; i >= 0; i--) {
       const v = this.vines[i]!; v.t += dt; for (const q of v.p) { const vx = (q.x - q.ox) * 0.985, vy = (q.y - q.oy) * 0.985, vz = (q.z - q.oz) * 0.985; q.ox = q.x; q.oy = q.y; q.oz = q.z; const drag = q.z <= 0 ? 0.55 : 1; q.x += vx * drag; q.y += vy * drag; q.z = Math.max(0, q.z + vz - 300 * dt * dt); }
@@ -363,7 +363,7 @@ export class Game {
     for (const q of this.world.props) if (q.light) lamp(q.x, q.y - 8, q.light + (((this.time * 7 + q.x) | 0) % 9 === 0 ? 1 : 0), '64,56,26'); lamp(this.p.x, this.p.y - 8, 84, '64,61,35'); for (const s of this.suns) lamp(s.x, s.y - 5, 26, '150,130,60'); for (const g of this.glows) lamp(g.x, g.y, g.r, g.rgb);
     x.globalCompositeOperation = 'multiply'; x.drawImage(dc, 0, 0); x.globalCompositeOperation = 'source-over';
     for (const q of this.world.props) if (q.light && inn(q.x, q.y)) { x.fillStyle = '#f6f0c8'; x.fillRect(Math.round(q.x - cx) - 2, Math.round(q.y - q.oy - cy) + 3, 5, 3); }
-    for (const b of this.bolts) { const X = Math.round(b.x - cx), Y = Math.round(b.y - b.z - cy); if (b.kind === 'hive') { x.drawImage(SHOTS.hive, X - 3, Y - 3); continue; } if (b.foe) { x.drawImage(SHOTS.thorn, X - 3, Y - 3); continue; } const l = Math.hypot(b.vx, b.vy), tx = b.vx / l, ty = b.vy / l, s = b.big ? 3 : 2; x.fillStyle = '#be772b'; for (let i = 7; i > 3; i--) x.fillRect(Math.round(X - tx * i), Math.round(Y - ty * i), 1, 1); x.fillStyle = '#e8c170'; for (let i = 3; i > 0; i--) x.fillRect(Math.round(X - tx * i), Math.round(Y - ty * i), s, s); x.fillStyle = '#f6f0c8'; x.fillRect(X, Y, s, s); }
+    for (const b of this.bolts) { const X = Math.round(b.x - cx), Y = Math.round(b.y - b.z - cy); if (b.kind === 'hive') { x.drawImage(SHOTS.hive, X - 3, Y - 3); continue; } if (b.foe) { x.drawImage(SHOTS.thorn, X - 3, Y - 3); continue; } const l = Math.hypot(b.vx, b.vy), tx = b.vx / l, ty = b.vy / l, s = b.big ? 3 : 2; x.fillStyle = INK; for (let i = 5; i >= 0; i--) x.fillRect(Math.round(X - tx * i) - 1, Math.round(Y - ty * i) - 1, s + 2, s + 2); x.fillStyle = '#e8c170'; for (let i = 5; i > 1; i--) x.fillRect(Math.round(X - tx * i), Math.round(Y - ty * i), s, s); x.fillStyle = '#fffbe6'; for (let i = 1; i >= 0; i--) x.fillRect(Math.round(X - tx * i), Math.round(Y - ty * i), s, s); }
     for (const f of this.floats) { const k = f.t < 0.1 ? f.t / 0.1 : 1; x.drawImage(f.s, Math.round(f.x - cx - f.s.width / 2), Math.round(f.y - cy - 6 - k * 6 - f.t * 10)); }
     const boss = this.zeds.find((z) => z.kind === 'mower'); if (boss && this.state === 'play') { const w = Math.min(150, vw - 70), X = (vw - w) >> 1; x.fillStyle = INK; x.fillRect(X - 2, vh - 16, w + 4, 8); x.fillStyle = '#253a5e'; x.fillRect(X, vh - 14, w, 4); x.fillStyle = '#73bed3'; x.fillRect(X, vh - 14, Math.max(0, Math.round((w * boss.hp) / boss.max)), 4); }
     if (this.flash > 0) { x.fillStyle = 'rgba(246,240,200,.3)'; x.fillRect(0, 0, vw, vh); }
